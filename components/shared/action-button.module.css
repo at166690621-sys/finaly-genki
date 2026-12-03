@@ -1,0 +1,38 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  color: #080808;
+  background: #fff;
+  font-family: var(--font-helvetica-now-text), Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button svg {
+  flex: none;
+}
+
+.button:hover,
+.button:active {
+  color: #fff;
+  background: #161616;
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+

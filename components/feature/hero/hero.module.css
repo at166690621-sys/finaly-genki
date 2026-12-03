@@ -1,0 +1,433 @@
+.hero {
+  --accent: #325bff;
+
+  /* Tweak these to fine-tune the left column */
+  --heading-size: clamp(34px, 4.2vw, 54px);
+  --heading-tracking: 0.04em;
+
+  /* Shared text style: description, labels and footer all use these */
+  --body-size: clamp(12.5px, 1.08vw, 15.5px);
+  --body-weight: 500;
+  --body-tracking: 0.02em;
+  --body-line-height: 1.4;
+
+  /* Description position.
+     --desc-gap: space between heading and description (bigger = lower)
+     --desc-shift-x: moves the description to the right (bigger = further right) */
+  --desc-gap: 12px;
+  --desc-shift-x: 10px;
+
+  /* Text alignment of the top block (desktop): flex-end + right,
+     or center + center to center the text horizontally too */
+  --content-items: flex-end;
+  --content-text: right;
+
+  /* Hero top padding (space above the image labels) */
+  --hero-pad: clamp(48px, 9vw, 76px);
+
+  /* Gap between the top of the hero and the heading.
+     Smaller = higher (0px = touching the top edge). */
+  --content-top-gap: 8px;
+
+  /* Lifts the block to that gap, whatever the screen size */
+  --content-offset: calc(var(--hero-pad) * -1 + var(--content-top-gap));
+
+  display: grid;
+  grid-template-columns: minmax(320px, 31%) minmax(0, 1fr);
+  min-height: calc(100svh - 170px);
+  margin-top: 0;
+  padding: var(--hero-pad) 0 0 0;
+  border-radius: 0 0 28px 28px;
+  overflow: hidden;
+  color: #fff;
+  background: #000;
+}
+
+/* ---------- Left column ---------- */
+.left {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  padding: 0 18px 28px 20px;
+}
+
+/* Block sits at the TOP of the column */
+.content {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: var(--content-items);
+  text-align: var(--content-text);
+  margin-top: var(--content-offset);
+}
+
+.heading {
+  align-self: flex-start;
+  margin: 0 0 0 38px;
+  text-align: left;
+  font-size: var(--heading-size);
+  font-weight: 700;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 30em;
+  margin: var(--desc-gap) calc(var(--desc-shift-x) * -1) 0 0;
+  color: #fff;
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  letter-spacing: var(--body-tracking);
+  line-height: var(--body-line-height);
+  text-align: var(--content-text);
+  text-wrap: pretty;
+}
+
+.storeAvailability {
+  margin-top: 8px;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.5;
+  scroll-margin-top: 24px;
+}
+
+.storeButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 32px;
+  scroll-margin-top: 24px;
+}
+
+.storeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px 10px;
+  border: 1px solid #454545;
+  border-radius: 14px;
+  color: #fff;
+  background: #111;
+  opacity: 1;
+  cursor: default;
+}
+
+.storeButton svg {
+  flex: none;
+}
+
+.storeText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.storeName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.storeStatus {
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* ---------- Solid white download button ---------- */
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 170px;
+  min-height: 48px;
+  margin-top: 32px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 999px;
+  color: #080808;
+  background: #fff;
+  font-size: clamp(14px, 1.2vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Icon is static: no hover or click movement */
+.downloadIcon {
+  flex: none;
+}
+
+.download {
+  margin-top: 0;
+}
+
+.download .downloadButton {
+  margin-top: 32px;
+}
+
+.downloadButton:hover {
+  background: #f0f0f0;
+}
+
+.downloadButton:focus-visible,
+.closeNotice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Same text style as the description, centered in the left column */
+.footer {
+  align-self: end;
+  text-align: center;
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  letter-spacing: var(--body-tracking);
+  line-height: var(--body-line-height);
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* ---------- Right column ---------- */
+.right {
+  --poster-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Same text style as the description */
+.labels {
+  display: grid;
+  grid-template-columns: var(--poster-columns);
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  letter-spacing: var(--body-tracking);
+  line-height: var(--body-line-height);
+  text-align: center;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: var(--poster-columns);
+  align-items: start;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+}
+
+.visual {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ---------- Download dialog (frosted, no glow) ---------- */
+.downloadNotice {
+  position: fixed;
+  inset: 0;
+  width: min(380px, calc(100% - 40px));
+  margin: auto;
+  padding: 36px 24px 26px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 22px;
+  color: #f5f5f5;
+  background: rgb(24 26 34 / 70%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
+}
+
+.downloadNotice::backdrop {
+  background: rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.noticeLabel {
+  margin: 0 0 10px;
+  color: #aaa;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.downloadNotice h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.downloadNotice > p:last-child {
+  margin: 0;
+  color: #c4c4c4;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.closeNotice {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  color: #f5f5f5;
+  background: rgb(255 255 255 / 8%);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeNotice:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
+@media (min-width: 961px) {
+  .right {
+    transform: translateY(-20px);
+  }
+
+  .gallery > .visual:nth-child(2) {
+    transform: translateX(12px);
+  }
+
+  .gallery > .visual:first-child {
+    transform: scaleY(1.08);
+    transform-origin: top center;
+  }
+
+  .gallery > .visual:nth-child(3) {
+    transform: scaleY(1.12);
+    transform-origin: top center;
+  }
+}
+
+/* ---------- Mobile: everything centered ---------- */
+@media (max-width: 960px) {
+  .hero {
+    margin-top: 0;
+    --heading-size: clamp(30px, 8vw, 40px);
+    --body-size: 14px;
+    --body-line-height: 1.4;
+    --desc-gap: 10px;
+    --desc-shift-x: 0px;
+    --content-offset: 0px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    min-height: auto;
+    padding-top: 32px;
+    border-radius: 0 0 22px 22px;
+    text-align: center;
+  }
+
+  .left {
+    display: contents;
+  }
+
+  /* Heading + description + button, all on the center axis */
+  .content {
+    order: 1;
+    align-self: auto;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0;
+    padding: 0 20px 28px;
+    text-align: center;
+  }
+
+  .heading {
+    align-self: center;
+    margin: 0;
+    text-align: center;
+  }
+
+  .description {
+    max-width: 42em;
+    margin: var(--desc-gap) auto 0;
+    text-align: center;
+  }
+
+  .downloadButton {
+    align-self: center;
+    width: min(100%, 320px);
+    min-width: 0;
+    min-height: 48px;
+    margin: 28px auto 0;
+    padding: 14px 24px;
+    font-size: 16px;
+  }
+
+  .download {
+    align-self: center;
+    width: min(100%, 320px);
+    margin: 0 auto;
+  }
+
+  .download .downloadButton {
+    width: 100%;
+    margin: 28px auto 0;
+  }
+
+  /* Image column */
+  .right {
+    order: 2;
+    align-items: stretch;
+  }
+
+  /* Keep each label centered above its corresponding poster. */
+  .labels {
+    align-items: center;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  /* Keep all three posters in one row at their natural proportions. */
+  .visual {
+    flex: none;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .footer {
+    order: 3;
+    align-self: auto;
+    padding: 18px 20px 26px;
+    text-align: center;
+  }
+}

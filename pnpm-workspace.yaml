@@ -1,0 +1,7 @@
+# Keep dependency installation scoped to this standalone application.
+packages:
+  - "."
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

@@ -1,0 +1,109 @@
+.section {
+  display: grid;
+  justify-items: center;
+  padding: clamp(24px, 6vw, 80px) 16px 80px;
+}
+
+.card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid #303030;
+  border-radius: 28px;
+  background: #0c0c0c;
+}
+
+.eyebrow {
+  margin-bottom: 20px;
+  color: #b5b5b5;
+  font-size: 14px;
+}
+
+.card h1 {
+  font-size: clamp(30px, 6vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin: 18px 0 28px;
+  color: #c5c5c5;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.form, .field {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field { gap: 10px; }
+.field label { font-size: 16px; }
+
+.field input {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border: 1px solid #515151;
+  border-radius: 12px;
+  background: #171717;
+  color: #fff;
+  font-size: 16px;
+}
+
+.field input::placeholder { color: #989898; }
+
+.primary {
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 1px solid #eeede8;
+  border-radius: 999px;
+  background: #eeede8;
+  color: #080808;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary:hover:not(:disabled) { background: #d6d5d0; }
+.primary:disabled, .textButton:disabled { opacity: 0.6; cursor: default; }
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.textButton, .textLink {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #eeede8;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.primary:focus-visible, .textButton:focus-visible, .field input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.account {
+  padding: 16px;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.feedback { font-size: 14px; line-height: 1.6; color: #c5c5c5; }
+.feedback:not(:empty) { margin-top: 20px; }
+.error { color: #ffb4ac; }
+.privacy { margin-top: 28px; color: #aaa; font-size: 14px; line-height: 1.6; }
+.privacy a { color: #eeede8; text-decoration: underline; text-underline-offset: 3px; }

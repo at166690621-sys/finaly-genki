@@ -1,0 +1,90 @@
+.section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: calc(clamp(32px, 5vw, 64px) + 20px) 24px 80px;
+  color: #fff;
+  font-family: var(--font-helvetica-now-text), Helvetica, Arial, sans-serif;
+}
+
+.header {
+  max-width: 680px;
+  margin: 0 auto clamp(56px, 7vw, 88px);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: clamp(40px, 4.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+}
+
+.introduction,
+.overview p,
+.benefit p,
+.join p {
+  margin: 0;
+  color: #bcbcbc;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 5vw, 64px);
+  margin-bottom: 56px;
+}
+
+.overview h2,
+.join h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-bottom: clamp(56px, 7vw, 88px);
+}
+
+.benefit {
+  padding-top: 24px;
+  border-top: 1px solid #454545;
+}
+
+.benefit h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.join {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.join h2 {
+  margin-bottom: 20px;
+}
+
+.joinButton {
+  margin-top: 32px;
+}
+
+@media (max-width: 700px) {
+  .section {
+    padding-inline: 12px;
+  }
+
+  .overview,
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+}

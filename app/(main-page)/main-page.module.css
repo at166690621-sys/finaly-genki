@@ -1,0 +1,7 @@
+.navigationPage {
+  min-height: 100svh;
+  padding: 14px 8px 0;
+  background: #000;
+  font-family: var(--font-helvetica-now-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

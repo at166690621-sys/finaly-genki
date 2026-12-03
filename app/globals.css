@@ -1,0 +1,56 @@
+:root {
+  --background: #000;
+  --foreground: #eeede8;
+  color-scheme: dark;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-helvetica-now-display), Arial, sans-serif;
+  font-weight: 500;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+body {
+  font-family: var(--font-helvetica-now-text), Arial, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 2px solid #eeede8;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: #eeede8;
+  color: #080808;
+}

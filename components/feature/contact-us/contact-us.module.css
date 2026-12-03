@@ -1,0 +1,98 @@
+.section {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(clamp(32px, 5vw, 64px) + 20px) 24px 80px;
+  color: #fff;
+  font-family: var(--font-helvetica-now-text), Helvetica, Arial, sans-serif;
+}
+
+.title {
+  margin: 0 0 48px;
+  text-align: center;
+  font-size: clamp(40px, 4.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  scroll-margin-top: 24px;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 14px 16px;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  color: #fff;
+  background: #111;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #888;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.formHint,
+.formNotice {
+  margin: 0;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.formNotice:empty {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .section {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+}

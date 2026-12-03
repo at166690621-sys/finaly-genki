@@ -1,0 +1,80 @@
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #fff;
+  background: #000;
+  font-family: var(--font-helvetica-now-text), "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+  gap: 48px;
+  align-items: baseline; /* aligns "About Us" with the byline */
+  padding: clamp(32px, 5vw, 64px) 0;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-helvetica-now-display), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  align-self: start;
+  min-width: 0;
+}
+
+.byline {
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.columns p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+}
+
+/* Desktop only: offset the heading beside the text column */
+@media (min-width: 961px) {
+  .heading {
+    position: relative;
+    top: 100px;
+  }
+}
+
+/* Tablet and below: stack heading above text */
+@media (max-width: 960px) {
+  .section {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+/* Mobile: single text column */
+@media (max-width: 700px) {
+  .page {
+    padding: 12px;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
