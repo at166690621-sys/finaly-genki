@@ -139,7 +139,7 @@ export function AuthForm(): ReactElement {
             ) : (
               <div className={styles.field}>
                 <label htmlFor="auth-email">Email address</label>
-                <input key="email" id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@domain.com"
+                <input key="email" id="auth-email" name="email" type="email" autoComplete="email" placeholder="your email.com"
                   required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} aria-describedby="auth-feedback" />
               </div>
             )}
