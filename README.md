@@ -29,11 +29,11 @@ cookies, with Secure and `__Host-` names in production. Responses contain user
 details, never tokens. POST requests require a matching Origin. Session checks
 validate the access token with the backend and refresh expired sessions.
 
-The default backend is `https://geniki-backend.hostless.app/api`. To override it,
+The default backend is `https://genki-2.onrender.com/api`. To override it,
 set this **server-only** variable in `.env.local` or your hosting settings:
 
 ```dotenv
-GENKI_API_URL=https://geniki-backend.hostless.app/api
+GENKI_API_URL=https://genki-2.onrender.com/api
 ```
 
 Same-origin checks use the website's incoming Host, so local access through

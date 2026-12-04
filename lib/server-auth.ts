@@ -53,16 +53,20 @@ export async function backend<T>(action: string, body?: unknown, token?: string)
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
+    console.error("Genki upstream request failed", { service: "auth", action, reason: "unreachable" });
     throw new AuthError(503, "Unable to reach Genki. Please try again shortly.");
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new AuthError(
-      response.status >= 500 ? 503 : response.status,
-      response.status < 500 && typeof data?.message === "string"
-        ? data.message : "Sign-in is unavailable. Please try again shortly.",
-    );
+    const code = typeof data?.code === "string" && /^[A-Z_]{1,64}$/.test(data.code) ? data.code : undefined;
+    // Never log request bodies, user details, tokens, or raw provider messages.
+    console.error("Genki upstream request failed", { service: "auth", action, status: response.status, code });
+    const message = code === "AUTH_NOT_CONFIGURED"
+      ? "Sign-in is not configured on the Genki server. Please contact Genki support."
+      : response.status < 500 && typeof data?.message === "string"
+        ? data.message : "Sign-in is unavailable. Please try again shortly.";
+    throw new AuthError(response.status >= 500 ? 503 : response.status, message);
   }
   if (!data) throw new AuthError(502, "Genki returned an invalid response. Please try again.");
   return data as T;

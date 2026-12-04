@@ -17,9 +17,21 @@ async function oauthBackend(path: string, accessToken: string, body?: unknown) {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20_000),
     });
-  } catch { throw new AuthError(503, "Unable to reach Genki. Please try again."); }
-  if (!response.ok) throw new AuthError(response.status >= 500 ? 503 : response.status,
-    response.status === 400 ? "This connection request has expired or was already used. Start again from Claude." : "Unable to load this connection request.");
+  } catch {
+    console.error("Genki upstream request failed", { service: "oauth", action: path.split("?")[0], reason: "unreachable" });
+    throw new AuthError(503, "Unable to reach Genki. Please try again.");
+  }
+  if (!response.ok) {
+    console.error("Genki upstream request failed", { service: "oauth", action: path.split("?")[0], status: response.status });
+    const messages: Record<number, string> = {
+      400: "This connection request has expired or was already used. Start again from Claude.",
+      401: "Your Genki session has expired. Please sign in again.",
+      404: "The Claude connection is not available on the Genki server. Please contact Genki support.",
+      429: "Too many connection attempts. Please wait a minute and try again.",
+    };
+    throw new AuthError(response.status >= 500 ? 503 : response.status,
+      messages[response.status] ?? "Unable to load this connection request. Please try again shortly.");
+  }
   return response.json();
 }
 

@@ -11,12 +11,14 @@ const session = { user, accessToken: "test-access", refreshToken: "test-refresh"
 let calls = [];
 let refreshStatus = 200;
 let logoutStatus = 204;
+let requestFailure = null;
 const backend = createServer(async (request, response) => {
   let text = "";
   for await (const chunk of request) text += chunk;
   calls.push({ path: request.url, authorization: request.headers.authorization, body: text && JSON.parse(text) });
   response.setHeader("Content-Type", "application/json");
   if (request.url === "/api/auth/request-code") {
+    if (requestFailure) return response.writeHead(requestFailure.status).end(JSON.stringify(requestFailure.body));
     response.end(JSON.stringify({ email: user.email, testMode: false, expiresInSeconds: 300, resendAfterSeconds: 30 }));
   } else if (request.url === "/api/auth/verify-code") {
     const input = text && JSON.parse(text);
@@ -114,6 +116,20 @@ try {
     assert.equal(await sessionFromHost(host, "http://unrelated.test"), 403);
   }
   console.log("PASS: matching local, LAN, and custom Host origins work; mismatched origins stay blocked");
+
+  requestFailure = { status: 503, body: { code: "AUTH_NOT_CONFIGURED", message: "private provider configuration" } };
+  const missingConfig = await post("request-code", { email: user.email });
+  assert.equal(missingConfig.status, 503);
+  assert.match((await missingConfig.json()).message, /not configured/);
+  requestFailure = { status: 502, body: { code: "AUTH_PROVIDER_ERROR", message: "private provider response" } };
+  const providerFailure = await post("request-code", { email: user.email });
+  assert.equal(providerFailure.status, 503);
+  assert.equal((await providerFailure.json()).message, "Sign-in is unavailable. Please try again shortly.");
+  requestFailure = null;
+  assert.match(logs, /AUTH_NOT_CONFIGURED/);
+  assert.match(logs, /AUTH_PROVIDER_ERROR/);
+  assert.doesNotMatch(logs, /private provider|test-access|test-refresh/);
+  console.log("PASS: missing auth configuration is actionable; upstream status/code are logged without provider details or credentials");
 
   const challenge = await post("request-code", { email: `  ${user.email.toUpperCase()}  ` });
   assert.equal(challenge.status, 200);
