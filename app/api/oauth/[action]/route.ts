@@ -1,0 +1,61 @@
+import { NextRequest } from "next/server";
+import { AuthError, clearSession, currentSession, errorResponse, hasWebsiteOrigin, json, saveSession } from "../../../../lib/server-auth";
+import { validRequestId } from "../../../../lib/oauth";
+import type { Session } from "../../../../lib/server-auth";
+
+export const runtime = "nodejs";
+type Context = { params: Promise<{ action: string }> };
+const callback = "https://claude.ai/api/mcp/auth_callback";
+const allowedScopes = new Set(["nutrition:read", "activity:read"]);
+
+async function oauthBackend(path: string, accessToken: string, body?: unknown) {
+  const origin = new URL(process.env.GENKI_API_URL || "https://genki-2.onrender.com/api").origin;
+  let response: Response;
+  try {
+    response = await fetch(`${origin}/oauth/${path}`, {
+      method: body === undefined ? "GET" : "POST", headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}`,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20_000),
+    });
+  } catch { throw new AuthError(503, "Unable to reach Genki. Please try again."); }
+  if (!response.ok) throw new AuthError(response.status >= 500 ? 503 : response.status,
+    response.status === 400 ? "This connection request has expired or was already used. Start again from Claude." : "Unable to load this connection request.");
+  return response.json();
+}
+
+export async function POST(request: NextRequest, context: Context) {
+  if (!hasWebsiteOrigin(request)) return json({ message: "Please use the consent page on this website." }, 403);
+  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return json({ message: "Send a JSON request." }, 415);
+  let renewed: Session | null = null;
+  try {
+    const { action } = await context.params;
+    if (action !== "request" && action !== "decision") return json({ message: "Not found." }, 404);
+    if (Number(request.headers.get("content-length")) > 2048) throw new AuthError(413, "Request is too large.");
+    const text = await request.text();
+    if (text.length > 2048) throw new AuthError(413, "Request is too large.");
+    let body;
+    try { body = JSON.parse(text); } catch { throw new AuthError(400, "Invalid request."); }
+    if (!body || !validRequestId(body.requestId)) throw new AuthError(400, "Open a valid connection request from Claude.");
+    const session = await currentSession(request);
+    renewed = session.renewed;
+    if (action === "request") {
+      const data = await oauthBackend(`request?request_id=${encodeURIComponent(body.requestId)}`, session.accessToken);
+      if (data.clientName !== "Claude" || !Array.isArray(data.scopes) || !data.scopes.length || data.scopes.some((scope: unknown) => typeof scope !== "string" || !allowedScopes.has(scope)) ||
+        typeof data.expiresAt !== "string" || !Number.isFinite(Date.parse(data.expiresAt))) throw new AuthError(502, "Invalid connection details from Genki.");
+      const response = json({ user: session.user, clientName: "Claude", scopes: data.scopes, expiresAt: data.expiresAt });
+      return session.renewed ? saveSession(response, session.renewed) : response;
+    }
+    if (typeof body.approve !== "boolean" || typeof body.accountId !== "string") throw new AuthError(400, "Review the requested access before continuing.");
+    if (body.accountId !== session.user.id) throw new AuthError(409, "Your signed-in account changed. Reload this page to review access again.");
+    const data = await oauthBackend("decision", session.accessToken, { requestId: body.requestId, approve: body.approve });
+    const redirect = new URL(data.redirectTo);
+    if (redirect.origin + redirect.pathname !== callback || redirect.username || redirect.password || redirect.hash ||
+      (!redirect.searchParams.has("code") && redirect.searchParams.get("error") !== "access_denied")) throw new AuthError(502, "Invalid connection response from Genki.");
+    const response = json({ redirectTo: redirect.toString() });
+    return session.renewed ? saveSession(response, session.renewed) : response;
+  } catch (error) {
+    const response = errorResponse(error);
+    if (error instanceof AuthError && error.status === 401) return clearSession(response);
+    return renewed ? saveSession(response, renewed) : response;
+  }
+}

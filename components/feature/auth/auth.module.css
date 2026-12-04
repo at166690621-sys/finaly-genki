@@ -107,3 +107,9 @@
 .error { color: #ffb4ac; }
 .privacy { margin-top: 28px; color: #aaa; font-size: 14px; line-height: 1.6; }
 .privacy a { color: #eeede8; text-decoration: underline; text-underline-offset: 3px; }
+
+.primaryLink { display: grid; place-items: center; min-height: 52px; padding: 12px 20px; border-radius: 999px; background: #eeede8; color: #080808; font-weight: 600; text-decoration: none; }
+.primaryLink:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.permissions { display: grid; gap: 20px; padding-left: 20px; line-height: 1.5; }
+.permissions li span { display: block; margin-top: 4px; color: #b5b5b5; font-size: 14px; }
+.permissionNote { color: #aaa; font-size: 14px; line-height: 1.6; }

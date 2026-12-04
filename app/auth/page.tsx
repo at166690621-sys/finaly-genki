@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Navbar } from "../../components/navbar/navbar";
 import { AuthForm } from "../../components/feature/auth/auth-form";
 import styles from "../(main-page)/main-page.module.css";
+import { validRequestId } from "../../lib/oauth";
 
 export const metadata: Metadata = {
   title: "Sign in | Genki",
@@ -10,11 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AuthPage(): ReactElement {
+export default async function AuthPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<ReactElement> {
+  const { oauth_request } = await searchParams;
   return (
     <div className={styles.navigationPage}>
       <Navbar />
-      <main><AuthForm /></main>
+      <main><AuthForm oauthRequestId={validRequestId(oauth_request) ? oauth_request : undefined} /></main>
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useReducer, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { consentPath } from "../../../lib/oauth";
 import type { FormEvent, ReactElement } from "react";
 import type { AuthUser, CodeChallenge } from "../../../lib/auth-types";
 import styles from "./auth.module.css";
@@ -38,7 +40,8 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : "Unable to connect. Please try again.";
 }
 
-export function AuthForm(): ReactElement {
+export function AuthForm({ oauthRequestId }: { oauthRequestId?: string }): ReactElement {
+  const router = useRouter();
   const [state, update] = useReducer((current: State, next: Partial<State>) => ({ ...current, ...next }), {
     user: null, challenge: null, checking: true, busy: false, notice: "", error: "", resendAt: 0,
   });
@@ -51,7 +54,9 @@ export function AuthForm(): ReactElement {
   useEffect(() => {
     const controller = new AbortController();
     authRequest<{ user: AuthUser }>("session", {}, controller.signal)
-      .then((data) => update({ user: data.user, checking: false }))
+      .then((data) => {
+        update({ user: data.user, checking: false });
+      })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         update({ checking: false, error: (error as { status?: number })?.status === 401 ? "" : message(error) });
@@ -90,6 +95,7 @@ export function AuthForm(): ReactElement {
       const data = await authRequest<{ user: AuthUser }>("verify-code", { email: challenge.email, code });
       setCode("");
       update({ user: data.user, challenge: null, resendAt: 0 });
+      if (oauthRequestId) router.replace(consentPath(oauthRequestId));
     } catch (error) {
       update({ error: message(error) });
     } finally {
@@ -124,7 +130,8 @@ export function AuthForm(): ReactElement {
         {checking ? <p role="status">Checking your session…</p> : user ? (
           <div className={styles.form}>
             <p className={styles.account}>{user.email}</p>
-            <button className={styles.primary} type="button" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
+            {oauthRequestId && <Link className={styles.primaryLink} href={consentPath(oauthRequestId)}>Continue to Claude</Link>}
+            <button className={oauthRequestId ? styles.textButton : styles.primary} type="button" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
             <Link className={styles.textLink} href="/">Back to Genki</Link>
           </div>
         ) : (
@@ -139,7 +146,7 @@ export function AuthForm(): ReactElement {
             ) : (
               <div className={styles.field}>
                 <label htmlFor="auth-email">Email address</label>
-                <input key="email" id="auth-email" name="email" type="email" autoComplete="email" placeholder="your email.com"
+                <input key="email" id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@domain.com"
                   required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} aria-describedby="auth-feedback" />
               </div>
             )}
