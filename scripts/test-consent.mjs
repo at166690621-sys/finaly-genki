@@ -33,7 +33,9 @@ const backend = createServer(async (request, response) => {
     if (unavailable) return send(unavailableStatus, { error: "temporarily_unavailable" });
     if (new URL(request.url, "http://localhost").searchParams.get("request_id") === "e".repeat(43)) return send(400, { error: "invalid_request" });
     assert.equal(request.headers.authorization, "Bearer website-access");
-    return send(200, { clientName: "Claude", scopes: ["nutrition:read", "activity:read"], expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    const writeAccess = new URL(request.url, "http://localhost").searchParams.get("request_id") === "w".repeat(43);
+    const unknownScope = new URL(request.url, "http://localhost").searchParams.get("request_id") === "u".repeat(43);
+    return send(200, { clientName: "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
   }
   if (request.url === "/oauth/decision") {
     assert.equal(request.headers.authorization, "Bearer website-access");
@@ -71,6 +73,12 @@ try {
   const detail = await jsonPost("request", { requestId: id }, { Cookie: jar }); assert.equal(detail.status, 200);
   assert.equal(detail.headers.get("cache-control"), "no-store");
   assert.ok(!(await detail.text()).includes(session.accessToken));
+  const writeDetail = await jsonPost("request", { requestId: "w".repeat(43) }, { Cookie: jar });
+  assert.equal(writeDetail.status, 200);
+  assert.ok((await writeDetail.json()).scopes.includes("nutrition:write"));
+  const unknownDetail = await jsonPost("request", { requestId: "u".repeat(43) }, { Cookie: jar });
+  assert.equal(unknownDetail.status, 502);
+  assert.match((await unknownDetail.json()).message, /Invalid connection details/);
   const decisions = () => calls.filter(call => call.path === "/oauth/decision");
   const beforeMismatch = decisions().length;
   assert.equal((await jsonPost("decision", { requestId: id, approve: true, accountId: "different-account" }, { Cookie: jar })).status, 409);
@@ -112,6 +120,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get("request_id"), id);
   assert.ok(await page.getByText(user.email, { exact: true }).isVisible());
   assert.ok(await page.getByRole("list", { name: "Requested permissions" }).isVisible());
+  assert.ok(await page.getByText("This connection can read the information listed above. It cannot change your Genki records.", { exact: true }).isVisible());
   const beforeApproval = decisions().length;
   assert.ok((await page.evaluate(() => document.cookie)).indexOf(session.accessToken) === -1);
   assert.ok((await context.cookies()).filter(cookie => cookie.name.startsWith("__Host-genki-")).every(cookie => cookie.httpOnly && cookie.secure));
@@ -126,6 +135,14 @@ try {
   await page.waitForURL("https://claude.ai/api/mcp/auth_callback**");
   assert.equal(new URL(page.url()).searchParams.get("code"), "local-authorization-code");
   assert.equal(decisions().at(-1).body.approve, true);
+  await page.goto(`${base}/oauth/consent?request_id=${"w".repeat(43)}`);
+  await page.getByText("Add foods to your diary", { exact: true }).waitFor();
+  assert.ok(await page.getByText("This connection can add food entries to your diary when you ask Claude. It cannot edit or delete existing entries.", { exact: true }).isVisible());
+  const beforeWriteApproval = decisions().length;
+  await page.getByRole("button", { name: "Allow access", exact: true }).click();
+  await page.waitForURL("https://claude.ai/api/mcp/auth_callback**");
+  assert.equal(decisions().length, beforeWriteApproval + 1);
+  assert.equal(decisions().at(-1).body.requestId, "w".repeat(43));
   await page.goto(`${base}/oauth/consent?request_id=${"b".repeat(43)}`);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.waitForURL("https://claude.ai/api/mcp/auth_callback**");

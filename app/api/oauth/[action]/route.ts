@@ -6,7 +6,7 @@ import type { Session } from "../../../../lib/server-auth";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ action: string }> };
 const callback = "https://claude.ai/api/mcp/auth_callback";
-const allowedScopes = new Set(["nutrition:read", "activity:read"]);
+const allowedScopes = new Set(["nutrition:read", "activity:read", "nutrition:write"]);
 
 async function oauthBackend(path: string, accessToken: string, body?: unknown) {
   const origin = new URL(process.env.GENKI_API_URL || "https://genki-2.onrender.com/api").origin;
