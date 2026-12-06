@@ -14,7 +14,7 @@ const session = { user, accessToken: "website-access", refreshToken: "website-re
 const calls = [];
 let unavailable = false;
 let unavailableStatus = 503;
-let maliciousRedirect = false;
+let maliciousRedirect = "";
 let chatgpt = false;
 let gemini = false;
 const chatgptCallback = 'https://chatgpt.com/connector_platform_oauth_redirect';
@@ -43,7 +43,7 @@ const backend = createServer(async (request, response) => {
   if (request.url === "/oauth/decision") {
     assert.equal(request.headers.authorization, "Bearer website-access");
     assert.deepEqual(Object.keys(body).sort(), ["approve", "requestId"]);
-    return send(200, { redirectTo: maliciousRedirect ? "https://attacker.example/steal" : `${gemini ? geminiCallback : chatgpt ? chatgptCallback : 'https://claude.ai/api/mcp/auth_callback'}?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
+    return send(200, { redirectTo: maliciousRedirect || `${gemini ? geminiCallback : chatgpt ? chatgptCallback : 'https://claude.ai/api/mcp/auth_callback'}?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
   }
   send(404, {});
 });
@@ -52,7 +52,7 @@ const reservation = createServer(); reservation.listen(0, "127.0.0.1"); await on
 const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
 const base = `http://localhost:${port}`;
 const next = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-  cwd: new URL("../", import.meta.url), env: { ...process.env, NODE_ENV: "production", GENKI_WEB_ORIGIN: "", GENKI_API_URL: `http://127.0.0.1:${backend.address().port}/api`, OAUTH_GEMINI_REDIRECT_URI: geminiCallback },
+  cwd: new URL("../", import.meta.url), env: { ...process.env, NODE_ENV: "production", GENKI_WEB_ORIGIN: "", GENKI_API_URL: `http://127.0.0.1:${backend.address().port}/api`, OAUTH_GEMINI_REDIRECT_URI: "" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let logs = ""; next.stdout.on("data", chunk => { logs += chunk; }); next.stderr.on("data", chunk => { logs += chunk; });
@@ -80,9 +80,27 @@ try {
   const beforeMismatch = decisions().length;
   assert.equal((await jsonPost("decision", { requestId: id, approve: true, accountId: "different-account" }, { Cookie: jar })).status, 409);
   assert.equal(decisions().length, beforeMismatch);
-  maliciousRedirect = true;
-  const unsafe = await jsonPost("decision", { requestId: id, approve: true, accountId: user.id }, { Cookie: jar });
-  assert.equal(unsafe.status, 502); assert.ok(!(await unsafe.text()).includes("attacker.example")); maliciousRedirect = false;
+  for (const callback of ["https://attacker.example/steal?code=test",
+    "https://oauth-redirect.googleusercontent.com.evil.example/r/test?code=test",
+    "https://evil.googleusercontent.com/r/test?code=test",
+    "https://oauth-redirect.googleusercontent.com/r/test/extra?code=test",
+    "https://attacker@oauth-redirect.googleusercontent.com/r/test?code=test",
+    "https://oauth-redirect.googleusercontent.com/r/test?code=test#fragment"]) {
+    maliciousRedirect = callback;
+    const unsafe = await jsonPost("decision", { requestId: id, approve: true, accountId: user.id }, { Cookie: jar });
+    assert.equal(unsafe.status, 502); assert.ok(!(await unsafe.text()).includes(callback));
+  }
+  maliciousRedirect = "";
+  gemini = true;
+  assert.equal((await jsonPost("request", { requestId: id }, { Cookie: jar })).status, 200);
+  for (const host of ["oauth-redirect", "oauth-redirect-sandbox", "oauth-redirect-test"]) {
+    for (const path of ["r", "a"]) {
+      maliciousRedirect = `https://${host}.googleusercontent.com/${path}/test?code=test&state=test`;
+      assert.equal((await jsonPost("decision", { requestId: id, approve: true, accountId: user.id }, { Cookie: jar })).status, 200);
+    }
+  }
+  maliciousRedirect = "";
+  gemini = false;
   unavailable = true;
   unavailableStatus = 404;
   const disabled = await jsonPost("request", { requestId: id }, { Cookie: jar });
@@ -173,7 +191,7 @@ try {
     await page.waitForURL(`${geminiCallback}**`);
     assert.equal(new URL(page.url()).searchParams.get(approve ? 'code' : 'error'), approve ? 'local-authorization-code' : 'access_denied');
   }
-  console.log('PASS: Gemini consent and approval/cancellation use the exact configured callback');
+  console.log('PASS: Gemini consent and approval/cancellation work without callback environment configuration');
   gemini = false;
   await page.goto(`${base}/oauth/consent?request_id=${"e".repeat(43)}`);
   await page.getByRole("alert").waitFor();
