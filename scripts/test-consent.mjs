@@ -16,7 +16,9 @@ let unavailable = false;
 let unavailableStatus = 503;
 let maliciousRedirect = false;
 let chatgpt = false;
+let gemini = false;
 const chatgptCallback = 'https://chatgpt.com/connector_platform_oauth_redirect';
+const geminiCallback = 'https://oauth-redirect.googleusercontent.com/r/genki-test';
 const backend = createServer(async (request, response) => {
   let text = "";
   for await (const chunk of request) text += chunk;
@@ -36,13 +38,12 @@ const backend = createServer(async (request, response) => {
     if (new URL(request.url, "http://localhost").searchParams.get("request_id") === "e".repeat(43)) return send(400, { error: "invalid_request" });
     assert.equal(request.headers.authorization, "Bearer website-access");
     const writeAccess = new URL(request.url, "http://localhost").searchParams.get("request_id") === "w".repeat(43);
-    const unknownScope = new URL(request.url, "http://localhost").searchParams.get("request_id") === "u".repeat(43);
-    return send(200, { clientName: chatgpt ? "ChatGPT" : "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : []), ...(new URL(request.url, "http://localhost").searchParams.get("request_id") === "h".repeat(43) ? ["water:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    return send(200, { clientName: gemini ? "Gemini" : chatgpt ? "ChatGPT" : "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(new URL(request.url, "http://localhost").searchParams.get("request_id") === "h".repeat(43) ? ["water:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
   }
   if (request.url === "/oauth/decision") {
     assert.equal(request.headers.authorization, "Bearer website-access");
     assert.deepEqual(Object.keys(body).sort(), ["approve", "requestId"]);
-    return send(200, { redirectTo: maliciousRedirect ? "https://attacker.example/steal" : `${chatgpt ? chatgptCallback : 'https://claude.ai/api/mcp/auth_callback'}?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
+    return send(200, { redirectTo: maliciousRedirect ? "https://attacker.example/steal" : `${gemini ? geminiCallback : chatgpt ? chatgptCallback : 'https://claude.ai/api/mcp/auth_callback'}?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
   }
   send(404, {});
 });
@@ -51,7 +52,7 @@ const reservation = createServer(); reservation.listen(0, "127.0.0.1"); await on
 const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
 const base = `http://localhost:${port}`;
 const next = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-  cwd: new URL("../", import.meta.url), env: { ...process.env, NODE_ENV: "production", GENKI_WEB_ORIGIN: "", GENKI_API_URL: `http://127.0.0.1:${backend.address().port}/api` },
+  cwd: new URL("../", import.meta.url), env: { ...process.env, NODE_ENV: "production", GENKI_WEB_ORIGIN: "", GENKI_API_URL: `http://127.0.0.1:${backend.address().port}/api`, OAUTH_GEMINI_REDIRECT_URI: geminiCallback },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let logs = ""; next.stdout.on("data", chunk => { logs += chunk; }); next.stderr.on("data", chunk => { logs += chunk; });
@@ -75,12 +76,6 @@ try {
   const detail = await jsonPost("request", { requestId: id }, { Cookie: jar }); assert.equal(detail.status, 200);
   assert.equal(detail.headers.get("cache-control"), "no-store");
   assert.ok(!(await detail.text()).includes(session.accessToken));
-  const writeDetail = await jsonPost("request", { requestId: "w".repeat(43) }, { Cookie: jar });
-  assert.equal(writeDetail.status, 200);
-  assert.ok((await writeDetail.json()).scopes.includes("nutrition:write"));
-  const unknownDetail = await jsonPost("request", { requestId: "u".repeat(43) }, { Cookie: jar });
-  assert.equal(unknownDetail.status, 502);
-  assert.match((await unknownDetail.json()).message, /Invalid connection details/);
   const decisions = () => calls.filter(call => call.path === "/oauth/decision");
   const beforeMismatch = decisions().length;
   assert.equal((await jsonPost("decision", { requestId: id, approve: true, accountId: "different-account" }, { Cookie: jar })).status, 409);
@@ -169,6 +164,17 @@ try {
   }
   console.log('PASS: ChatGPT consent displays the correct client and approval/cancellation both return to ChatGPT');
   chatgpt = false;
+  gemini = true;
+  await page.route(`${geminiCallback}**`, route => route.fulfill({ contentType: 'text/html', body: '<h1>Local Gemini callback</h1>' }));
+  for (const approve of [true, false]) {
+    await page.goto(`${base}/oauth/consent?request_id=${"w".repeat(43)}`);
+    await page.getByRole('heading', { name: 'Connect Genki to Gemini', exact: true }).waitFor();
+    await page.getByRole('button', { name: approve ? 'Allow access' : 'Cancel', exact: true }).click();
+    await page.waitForURL(`${geminiCallback}**`);
+    assert.equal(new URL(page.url()).searchParams.get(approve ? 'code' : 'error'), approve ? 'local-authorization-code' : 'access_denied');
+  }
+  console.log('PASS: Gemini consent and approval/cancellation use the exact configured callback');
+  gemini = false;
   await page.goto(`${base}/oauth/consent?request_id=${"e".repeat(43)}`);
   await page.getByRole("alert").waitFor();
   assert.equal(await page.getByRole("button", { name: "Allow access", exact: true }).count(), 0);

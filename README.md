@@ -16,6 +16,23 @@ The local `pnpm-workspace.yaml` keeps pnpm from using a workspace in a parent
 directory. Commit it along with `pnpm-lock.yaml`. When copying or cloning this
 project, install dependencies again; do not copy `node_modules` or `.next`.
 
+## Search metadata
+
+`lib/seo.ts` defines the production URL (`https://www.genkifit.online`) and
+metadata for public pages. Update it when changing the public domain or adding
+a page, and use `pageMetadata()` in that page's route. The same list generates
+`/sitemap.xml`; `/robots.txt` advertises that sitemap. Authentication and OAuth
+pages remain `noindex` and are omitted from the sitemap. They are crawlable so
+search engines can read their `noindex` tags.
+
+`app/opengraph-image.tsx` renders the shared 1200 × 630 social preview locally,
+without fetching remote assets. Public routes set their own canonical URL,
+Open Graph title and description, and Twitter card metadata. The home page
+also includes WebSite and Android SoftwareApplication JSON-LD.
+
+After deploying, submit `https://www.genkifit.online/sitemap.xml` in Google
+Search Console. Search engines decide when to crawl and update results.
+
 ## Account sign-in
 
 The **Sign in** navigation link opens `/auth`. Users request an email code,

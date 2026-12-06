@@ -8,6 +8,8 @@ type Context = { params: Promise<{ action: string }> };
 const callbacks = new Set(["https://claude.ai/api/mcp/auth_callback", "https://chatgpt.com/connector_platform_oauth_redirect"]);
 const chatgptCallback = process.env.OAUTH_CHATGPT_REDIRECT_URI;
 if (chatgptCallback && /^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]+$/.test(chatgptCallback)) callbacks.add(chatgptCallback);
+const geminiCallback = process.env.OAUTH_GEMINI_REDIRECT_URI;
+if (geminiCallback && /^https:\/\/oauth-redirect(?:-sandbox|-test)?\.googleusercontent\.com\/[ra]\/[A-Za-z0-9_-]+$/.test(geminiCallback)) callbacks.add(geminiCallback);
 const allowedScopes = new Set(["nutrition:read", "activity:read", "nutrition:write", "water:write"]);
 
 async function oauthBackend(path: string, accessToken: string, body?: unknown) {
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest, context: Context) {
     renewed = session.renewed;
     if (action === "request") {
       const data = await oauthBackend(`request?request_id=${encodeURIComponent(body.requestId)}`, session.accessToken);
-      if (!["Claude", "ChatGPT"].includes(data.clientName) || !Array.isArray(data.scopes) || !data.scopes.length || data.scopes.some((scope: unknown) => typeof scope !== "string" || !allowedScopes.has(scope)) ||
+      if (!["Claude", "ChatGPT", ...(callbacks.has(geminiCallback ?? "") ? ["Gemini"] : [])].includes(data.clientName) || !Array.isArray(data.scopes) || !data.scopes.length || data.scopes.some((scope: unknown) => typeof scope !== "string" || !allowedScopes.has(scope)) ||
         typeof data.expiresAt !== "string" || !Number.isFinite(Date.parse(data.expiresAt))) throw new AuthError(502, "Invalid connection details from Genki.");
       const response = json({ user: session.user, clientName: data.clientName, scopes: data.scopes, expiresAt: data.expiresAt });
       return session.renewed ? saveSession(response, session.renewed) : response;
