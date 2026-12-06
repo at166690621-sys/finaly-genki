@@ -55,7 +55,7 @@ loosen proxy trust to bypass these limits.
 Use real OTP email delivery with `AUTH_TEST_MODE=false` on the production
 backend. Website sign-in alone does not grant access to an external client.
 
-## Claude connection
+## Claude and ChatGPT connections
 
 The website supports `/oauth/consent?request_id=...` and preserves the request
 through OTP sign-in. It accepts the backend's `nutrition:read`, `activity:read`
@@ -65,13 +65,16 @@ your diary**. Unknown scopes remain blocked.
 
 For the deployed website, set `GENKI_API_URL=https://genki-2.onrender.com/api`
 and `GENKI_WEB_ORIGIN=https://www.genkifit.online` in the hosting dashboard.
+ChatGPT uses `https://chatgpt.com/connector_platform_oauth_redirect` by default.
+If using a legacy ChatGPT callback-ID URL, set `OAUTH_CHATGPT_REDIRECT_URI`
+to the same exact URL configured on the backend. See `.env.example`.
 Deploy this standalone repository after synchronizing consent changes from
 `genki/apps/web`; keep its standalone package and tooling configuration.
 The backend supplies OAuth and MCP endpoints and needs its own deployment
 and database migrations, documented in `genki/apps/backend/OAUTH.md` in the
 original monorepo.
 
-After deploying a consent update, start a fresh connection from Claude.
+After deploying a consent update, start a fresh connection from Claude or ChatGPT.
 Pending requests expire after ten minutes and are single-use.
 Run `pnpm test:consent` after building to check consent and OTP continuation
 against a local mock backend.

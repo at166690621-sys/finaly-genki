@@ -130,7 +130,7 @@ export function AuthForm({ oauthRequestId }: { oauthRequestId?: string }): React
         {checking ? <p role="status">Checking your session…</p> : user ? (
           <div className={styles.form}>
             <p className={styles.account}>{user.email}</p>
-            {oauthRequestId && <Link className={styles.primaryLink} href={consentPath(oauthRequestId)}>Continue to Claude</Link>}
+            {oauthRequestId && <Link className={styles.primaryLink} href={consentPath(oauthRequestId)}>Continue to connection</Link>}
             <button className={oauthRequestId ? styles.textButton : styles.primary} type="button" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
             <Link className={styles.textLink} href="/">Back to Genki</Link>
           </div>

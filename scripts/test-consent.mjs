@@ -15,6 +15,8 @@ const calls = [];
 let unavailable = false;
 let unavailableStatus = 503;
 let maliciousRedirect = false;
+let chatgpt = false;
+const chatgptCallback = 'https://chatgpt.com/connector_platform_oauth_redirect';
 const backend = createServer(async (request, response) => {
   let text = "";
   for await (const chunk of request) text += chunk;
@@ -35,12 +37,12 @@ const backend = createServer(async (request, response) => {
     assert.equal(request.headers.authorization, "Bearer website-access");
     const writeAccess = new URL(request.url, "http://localhost").searchParams.get("request_id") === "w".repeat(43);
     const unknownScope = new URL(request.url, "http://localhost").searchParams.get("request_id") === "u".repeat(43);
-    return send(200, { clientName: "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    return send(200, { clientName: chatgpt ? "ChatGPT" : "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
   }
   if (request.url === "/oauth/decision") {
     assert.equal(request.headers.authorization, "Bearer website-access");
     assert.deepEqual(Object.keys(body).sort(), ["approve", "requestId"]);
-    return send(200, { redirectTo: maliciousRedirect ? "https://attacker.example/steal" : `https://claude.ai/api/mcp/auth_callback?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
+    return send(200, { redirectTo: maliciousRedirect ? "https://attacker.example/steal" : `${chatgpt ? chatgptCallback : 'https://claude.ai/api/mcp/auth_callback'}?${body.approve ? "code=local-authorization-code" : "error=access_denied"}&state=local-state` });
   }
   send(404, {});
 });
@@ -149,6 +151,18 @@ try {
   assert.equal(new URL(page.url()).searchParams.get("error"), "access_denied");
   assert.equal(new URL(page.url()).searchParams.has("code"), false);
   assert.equal(decisions().at(-1).body.approve, false);
+  chatgpt = true;
+  await page.route(`${chatgptCallback}**`, route => route.fulfill({ contentType: 'text/html', body: '<h1>Local ChatGPT callback</h1>' }));
+  for (const approve of [true, false]) {
+    await page.goto(`${base}/oauth/consent?request_id=${"w".repeat(43)}`);
+    await page.getByRole('heading', { name: 'Connect Genki to ChatGPT', exact: true }).waitFor();
+    await page.getByText('This connection can add food entries to your diary when you ask ChatGPT. It cannot edit or delete existing entries.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: approve ? 'Allow access' : 'Cancel', exact: true }).click();
+    await page.waitForURL(`${chatgptCallback}**`);
+    assert.equal(new URL(page.url()).searchParams.get(approve ? 'code' : 'error'), approve ? 'local-authorization-code' : 'access_denied');
+  }
+  console.log('PASS: ChatGPT consent displays the correct client and approval/cancellation both return to ChatGPT');
+  chatgpt = false;
   await page.goto(`${base}/oauth/consent?request_id=${"e".repeat(43)}`);
   await page.getByRole("alert").waitFor();
   assert.equal(await page.getByRole("button", { name: "Allow access", exact: true }).count(), 0);

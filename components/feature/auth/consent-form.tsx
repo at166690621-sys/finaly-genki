@@ -10,7 +10,7 @@ type State = { status: "loading" | "sign-in" | "ready" | "error"; details?: Deta
 const permissions: Record<string, { title: string; description: string }> = {
   "nutrition:read": { title: "Read your nutrition summaries", description: "Daily logged calories, protein, carbohydrates, fat and fibre." },
   "activity:read": { title: "Read your activity summaries", description: "Recorded steps, distance, water, active calories, sleep and workout minutes." },
-  "nutrition:write": { title: "Add foods to your diary", description: "Search shared and your own foods, then log food portions and their recorded nutrition to your diary when you ask." },
+  "nutrition:write": { title: "Add foods to your diary", description: "Log catalogue foods or custom food nutrition discussed in chat, including estimates, to your diary when you ask." },
 };
 
 async function consentRequest(action: string, body: unknown, signal?: AbortSignal) {
@@ -24,7 +24,7 @@ async function consentRequest(action: string, body: unknown, signal?: AbortSigna
 }
 
 export function ConsentForm({ requestId }: { requestId: string | null }): ReactElement {
-  const [state, setState] = useState<State>({ status: requestId ? "loading" : "error", error: requestId ? undefined : "Open a new Genki connection request from Claude." });
+  const [state, setState] = useState<State>({ status: requestId ? "loading" : "error", error: requestId ? undefined : "Open a new Genki connection request from your AI app." });
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -53,9 +53,9 @@ export function ConsentForm({ requestId }: { requestId: string | null }): ReactE
 
   return <section className={styles.section} aria-labelledby="consent-title">
     <div className={styles.card}>
-      <p className={styles.eyebrow}>Genki + Claude</p>
-      <h1 id="consent-title">Connect Genki to Claude</h1>
-      <p className={styles.description}>Review what Claude can access in your Genki account.</p>
+      <p className={styles.eyebrow}>Genki connection</p>
+      <h1 id="consent-title">Connect Genki{state.details ? ` to ${state.details.clientName}` : ""}</h1>
+      <p className={styles.description}>Review what {state.details?.clientName || "your AI app"} can access in your Genki account.</p>
       {state.status === "loading" && <p role="status">Loading connection request…</p>}
       {state.status === "sign-in" && <div className={styles.form}>
         <p>Sign in to review the requested access.</p>
@@ -67,9 +67,9 @@ export function ConsentForm({ requestId }: { requestId: string | null }): ReactE
           {state.details.scopes.map(scope => <li key={scope}><strong>{permissions[scope]?.title || "Read Genki information"}</strong><span>{permissions[scope]?.description}</span></li>)}
         </ul>
         <p className={styles.permissionNote}>{state.details.scopes.includes("nutrition:write")
-          ? "This connection can add food entries to your diary when you ask Claude. It cannot edit or delete existing entries."
+          ? `This connection can add food entries to your diary when you ask ${state.details.clientName}. It cannot edit or delete existing entries.`
           : "This connection can read the information listed above. It cannot change your Genki records."}</p>
-        <button className={styles.primary} type="submit" disabled={busy}>{busy ? "Returning to Claude…" : "Allow access"}</button>
+        <button className={styles.primary} type="submit" disabled={busy}>{busy ? `Returning to ${state.details.clientName}...` : "Allow access"}</button>
         <button className={styles.textButton} type="button" disabled={busy} onClick={() => void decide(false)}>Cancel</button>
       </form>}
       {state.status === "error" && <div className={styles.form}>
