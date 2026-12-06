@@ -12,6 +12,19 @@
   background: #0c0c0c;
 }
 
+.downloadIntro {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 460px);
+  margin-bottom: 24px;
+  color: #c5c5c5;
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.downloadIntro p { margin: 0; }
+
 .eyebrow {
   margin-bottom: 20px;
   color: #b5b5b5;

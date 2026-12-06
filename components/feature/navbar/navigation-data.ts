@@ -4,7 +4,7 @@ export const navigationGroups = [
     links: [
       { label: "About Us", href: "/about-us" },
       { label: "Features", href: "/features" },
-      { label: "Changelog", href: "/changelog" },
+      { label: "Changelog", href: "https://github.com/rex-working/genki-apk/releases" },
     ],
   },
   {

@@ -119,6 +119,15 @@ export function AuthForm({ oauthRequestId }: { oauthRequestId?: string }): React
 
   return (
     <section className={styles.section} aria-labelledby="auth-title">
+      <div className={styles.downloadIntro}>
+        <p>This login is only for connecting to the MCP server. To use Genki, download the Android APK first.</p>
+        <a
+          className={styles.primaryLink}
+          href={process.env.NEXT_PUBLIC_GENKI_DOWNLOAD_URL || "https://github.com/rex-working/genki-apk/releases/download/v1.0.1/genkiv1.0.1.1.apk"}
+        >
+          Download APK
+        </a>
+      </div>
       <div className={styles.card}>
         <p className={styles.eyebrow}>Your Genki account</p>
         <h1 id="auth-title">{user ? "You’re signed in." : challenge ? "Check your email." : "Welcome to Genki."}</h1>

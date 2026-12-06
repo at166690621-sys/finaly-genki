@@ -17,7 +17,7 @@ const groups: QuestionGroup[] = [
       },
       {
         question: "Where can I download the app?",
-        answer: <>Google Play and App Store releases are coming soon. Check the store buttons on the <Link href="/#download">home page</Link> for availability.</>,
+        answer: <>Download the Android APK using the Download APK button on the <Link href="/#download">home page</Link>. Google Play and App Store releases are coming soon.</>,
       },
     ],
   },
