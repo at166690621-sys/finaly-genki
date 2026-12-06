@@ -58,10 +58,12 @@ backend. Website sign-in alone does not grant access to an external client.
 ## Claude and ChatGPT connections
 
 The website supports `/oauth/consent?request_id=...` and preserves the request
-through OTP sign-in. It accepts the backend's `nutrition:read`, `activity:read`
-and `nutrition:write` scopes, displays their permissions, and requires an explicit
-Allow before granting access. Food logging permission is shown as **Add foods to
-your diary**. Unknown scopes remain blocked.
+through OTP sign-in. It accepts the backend's `nutrition:read`, `activity:read`,
+`nutrition:write` and `water:write` scopes, displays their permissions, and requires
+an explicit Allow before granting access. Food logging permission is shown as **Add foods to
+your diary**. Water logging permission is shown as **Add water to your diary**.
+The consent note reflects whether the connection can add food, water, or both.
+Unknown scopes remain blocked.
 
 For the deployed website, set `GENKI_API_URL=https://genki-2.onrender.com/api`
 and `GENKI_WEB_ORIGIN=https://www.genkifit.online` in the hosting dashboard.

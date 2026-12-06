@@ -11,6 +11,7 @@ const permissions: Record<string, { title: string; description: string }> = {
   "nutrition:read": { title: "Read your nutrition summaries", description: "Daily logged calories, protein, carbohydrates, fat and fibre." },
   "activity:read": { title: "Read your activity summaries", description: "Recorded steps, distance, water, active calories, sleep and workout minutes." },
   "nutrition:write": { title: "Add foods to your diary", description: "Log catalogue foods or custom food nutrition discussed in chat, including estimates, to your diary when you ask." },
+  "water:write": { title: "Add water to your diary", description: "Log water amounts to your diary when you ask. This does not allow changing steps or goals." },
 };
 
 async function consentRequest(action: string, body: unknown, signal?: AbortSignal) {
@@ -51,6 +52,11 @@ export function ConsentForm({ requestId }: { requestId: string | null }): ReactE
     }
   }
 
+  const writableEntries = [
+    state.details?.scopes.includes("nutrition:write") && "food",
+    state.details?.scopes.includes("water:write") && "water",
+  ].filter(Boolean).join(" and ");
+
   return <section className={styles.section} aria-labelledby="consent-title">
     <div className={styles.card}>
       <p className={styles.eyebrow}>Genki connection</p>
@@ -66,8 +72,8 @@ export function ConsentForm({ requestId }: { requestId: string | null }): ReactE
         <ul className={styles.permissions} aria-label="Requested permissions">
           {state.details.scopes.map(scope => <li key={scope}><strong>{permissions[scope]?.title || "Read Genki information"}</strong><span>{permissions[scope]?.description}</span></li>)}
         </ul>
-        <p className={styles.permissionNote}>{state.details.scopes.includes("nutrition:write")
-          ? `This connection can add food entries to your diary when you ask ${state.details.clientName}. It cannot edit or delete existing entries.`
+        <p className={styles.permissionNote}>{writableEntries
+          ? `This connection can add ${writableEntries} entries to your diary when you ask ${state.details.clientName}. It cannot edit or delete existing entries.`
           : "This connection can read the information listed above. It cannot change your Genki records."}</p>
         <button className={styles.primary} type="submit" disabled={busy}>{busy ? `Returning to ${state.details.clientName}...` : "Allow access"}</button>
         <button className={styles.textButton} type="button" disabled={busy} onClick={() => void decide(false)}>Cancel</button>

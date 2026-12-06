@@ -37,7 +37,7 @@ const backend = createServer(async (request, response) => {
     assert.equal(request.headers.authorization, "Bearer website-access");
     const writeAccess = new URL(request.url, "http://localhost").searchParams.get("request_id") === "w".repeat(43);
     const unknownScope = new URL(request.url, "http://localhost").searchParams.get("request_id") === "u".repeat(43);
-    return send(200, { clientName: chatgpt ? "ChatGPT" : "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    return send(200, { clientName: chatgpt ? "ChatGPT" : "Claude", scopes: ["nutrition:read", "activity:read", ...(writeAccess ? ["nutrition:write"] : []), ...(unknownScope ? ["activity:write"] : []), ...(new URL(request.url, "http://localhost").searchParams.get("request_id") === "h".repeat(43) ? ["water:write"] : [])], expiresAt: new Date(Date.now() + 600_000).toISOString() });
   }
   if (request.url === "/oauth/decision") {
     assert.equal(request.headers.authorization, "Bearer website-access");
@@ -151,6 +151,12 @@ try {
   assert.equal(new URL(page.url()).searchParams.get("error"), "access_denied");
   assert.equal(new URL(page.url()).searchParams.has("code"), false);
   assert.equal(decisions().at(-1).body.approve, false);
+  await page.goto(`${base}/oauth/consent?request_id=${"h".repeat(43)}`);
+  await page.getByText("Add water to your diary", { exact: true }).waitFor();
+  assert.ok(await page.getByText("This connection can add water entries to your diary when you ask Claude. It cannot edit or delete existing entries.", { exact: true }).isVisible());
+  await page.getByRole("button", { name: "Allow access", exact: true }).click();
+  await page.waitForURL("https://claude.ai/api/mcp/auth_callback**");
+  assert.equal(decisions().at(-1).body.requestId, "h".repeat(43));
   chatgpt = true;
   await page.route(`${chatgptCallback}**`, route => route.fulfill({ contentType: 'text/html', body: '<h1>Local ChatGPT callback</h1>' }));
   for (const approve of [true, false]) {

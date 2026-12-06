@@ -8,7 +8,7 @@ type Context = { params: Promise<{ action: string }> };
 const callbacks = new Set(["https://claude.ai/api/mcp/auth_callback", "https://chatgpt.com/connector_platform_oauth_redirect"]);
 const chatgptCallback = process.env.OAUTH_CHATGPT_REDIRECT_URI;
 if (chatgptCallback && /^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]+$/.test(chatgptCallback)) callbacks.add(chatgptCallback);
-const allowedScopes = new Set(["nutrition:read", "activity:read", "nutrition:write"]);
+const allowedScopes = new Set(["nutrition:read", "activity:read", "nutrition:write", "water:write"]);
 
 async function oauthBackend(path: string, accessToken: string, body?: unknown) {
   const origin = new URL(process.env.GENKI_API_URL || "https://genki-2.onrender.com/api").origin;
