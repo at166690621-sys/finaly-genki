@@ -53,7 +53,7 @@ export function ContactForm(): ReactElement {
   }
 
   return (
-    <form id="contact-form" className={styles.form} action="https://formspree.io/f/xbgonbpd" method="POST" onSubmit={handleSubmit} aria-label="Contact Genki" aria-busy={isSubmitting}>
+    <form id="contact-form" className={styles.form} action="/api/contact" method="POST" onSubmit={handleSubmit} aria-label="Contact Genki" aria-busy={isSubmitting}>
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label htmlFor="contact-name">Your name</label>
